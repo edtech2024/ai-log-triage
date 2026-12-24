@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Log Triage — Прототип FDE</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 20px; }
+        input, textarea, button { width: 100%; margin-top: 10px; padding: 10px; font-size: 15px; box-sizing: border-box; }
+        button { background: #5faf2d; color: white; border: none; cursor: pointer; font-weight: bold; }
+        .card { background: #f4f6f8; padding: 15px; border-radius: 8px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h2>Диагностика логов и падений тестов</h2>
+    <input id="service" placeholder="Название сервиса (например, mobile-api)" value="mobile-api">
+    <textarea id="log" rows="4" placeholder="Вставьте текст ошибки...">ConnectionTimeoutError: PostgreSQL pool exhausted</textarea>
+    <button onclick="sendLog()">Проанализировать лог</button>
+    <div id="result" class="card" style="display:none;"></div>
+
+    <script>
+        async function sendLog() {
+            const res = await fetch('/api/analyze', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    service_name: document.getElementById('service').value,
+                    log_text: document.getElementById('log').value
+                })
+            });
+            const data = await res.json();
+            const box = document.getElementById('result');
+            box.style.display = 'block';
+            box.innerHTML = `<b>ID записи:</b> #${data.id}<br>
+                             <b>Критичность:</b> ${data.severity}<br>
+                             <b>Категория:</b> ${data.category}<br>
+                             <b>Рекомендация:</b> ${data.recommendation}`;
+        }
+    </script>
+</body>
+</html>
